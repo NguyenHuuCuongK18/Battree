@@ -9,14 +9,20 @@ ticks during an active scan are skipped.
 
 ## Install
 
-Run **`Installers\Battree-Setup.exe`** in the project folder. The same installer is
-also available as `Installers\Battree.msi`. Both include the
-.NET runtime and works offline on other **x64 Windows 10 (2004+) and Windows 11** PCs.
+Download the **[latest EXE installer](https://github.com/NguyenHuuCuongK18/Battree/releases/latest/download/Battree-Setup.exe)**
+from [GitHub Releases](https://github.com/NguyenHuuCuongK18/Battree/releases/latest).
+An [MSI installer](https://github.com/NguyenHuuCuongK18/Battree/releases/latest/download/Battree.msi)
+and [portable ZIP](https://github.com/NguyenHuuCuongK18/Battree/releases/latest/download/Battree-Portable.zip)
+are also available. Installers include the
+.NET runtime and work offline on other **x64 Windows 10 (2004+) and Windows 11** PCs.
 It installs for the current user under `%LOCALAPPDATA%\Programs\Battree` and adds
 a Start menu shortcut and an entry in Windows Installed apps. Choose **Launch
 Battree** on the final installer screen, or launch it from Start.
 
 The installer is unsigned. Distribution signing requires your own code-signing certificate.
+
+Installer binaries are published as release assets, rather than tracked in the
+source repository. Local builds put their outputs in the `Installers` folder.
 
 For portable use, extract the standalone ZIP and run `Battree.exe`. Keep the
 `Helpers` and `ThirdParty` folders with it. The entire folder can be copied to
