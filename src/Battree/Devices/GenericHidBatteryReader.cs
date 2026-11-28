@@ -21,7 +21,7 @@ internal static class GenericHidBatteryReader
             var kind = DeviceKinds.Guess(e.Name);
             if (kind == DeviceKind.Device) kind = e.Usages.Contains(0x00010002u) ? DeviceKind.Mouse
                 : e.Usages.Contains(0x00010006u) ? DeviceKind.Keyboard : kind;
-            yield return new(e.Identity, e.Name, kind, value, "Standard HID battery field", DateTimeOffset.UtcNow);
+            yield return new(e.Identity, e.Name, kind, value, "Standard HID battery field", DateTimeOffset.UtcNow, PhysicalId: e.BatterySerialKey);
             yield break;
         }
     }

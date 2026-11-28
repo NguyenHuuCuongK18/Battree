@@ -7,7 +7,7 @@ namespace Battree;
 
 internal static class Program
 {
-    internal static string DisplayVersion => typeof(Program).Assembly.GetName().Version?.ToString(3) ?? "1.2.0";
+    internal static string DisplayVersion => typeof(Program).Assembly.GetName().Version?.ToString(3) ?? "1.3.0";
     private static string UserId => WindowsIdentity.GetCurrent().User?.Value ?? Environment.UserName;
     internal static string StopEventName => @"Local\Battree.Stop." + UserId;
     [STAThread]

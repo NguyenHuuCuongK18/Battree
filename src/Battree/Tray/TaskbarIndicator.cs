@@ -6,10 +6,11 @@ using Battree.Infrastructure;
 namespace Battree.Tray;
 
 // One transparent, non-activating surface keeps each device and its percentage atomic.
-// It does not resize Explorer, reserve desktop space, or modify taskbar settings.
+// An optional shell appbar reserves a row above Explorer without changing its internals.
 internal sealed class TaskbarIndicator : Form
 {
     private readonly Settings _settings;
+    private readonly AppBarReservation _reservation = new();
     private readonly bool _persistPosition;
     private readonly System.Windows.Forms.Timer _positionTimer = new() { Interval = 1000 };
     private readonly ToolTip _tooltip = new() { ShowAlways = true, InitialDelay = 350, AutoPopDelay = 12000 };
@@ -75,13 +76,14 @@ internal sealed class TaskbarIndicator : Form
         var taskbar = FindWindowW("Shell_TrayWnd", null);
         if (!_settings.ShowTaskbarIndicator || _readings.Count == 0 || taskbar == IntPtr.Zero ||
             !IsWindowVisible(taskbar) || !GetWindowRect(taskbar, out var native))
-        { Trace($"Hidden: taskbar={taskbar}, readings={_readings.Count}, enabled={_settings.ShowTaskbarIndicator}"); SetIndicatorVisible(false); return; }
+        { _reservation.Release(); Trace($"Hidden: taskbar={taskbar}, readings={_readings.Count}, enabled={_settings.ShowTaskbarIndicator}"); SetIndicatorVisible(false); return; }
         var bar = native.Rectangle;
         var screen = Screen.FromHandle(taskbar).Bounds;
         var visiblePart = Rectangle.Intersect(bar, screen);
         // Hide with an auto-hidden taskbar and when a foreground app covers the monitor.
-        if (bar.Width < bar.Height || visiblePart.Height < bar.Height / 2 || IsFullscreen(screen, taskbar))
-        { Trace($"Hidden: bar={bar}, screen={screen}, visible={visiblePart}, fullscreen={IsFullscreen(screen, taskbar)}"); SetIndicatorVisible(false); return; }
+        if (bar.Width < bar.Height || visiblePart.Height < bar.Height / 2)
+        { _reservation.Release(); SetIndicatorVisible(false); return; }
+        if (IsFullscreen(screen, taskbar)) { SetIndicatorVisible(false); return; }
         var dpi = GetDpiForWindow(taskbar);
         var scale = (dpi == 0 ? 96 : dpi) / 96f;
         var scaleChanged = Math.Abs(scale - _scale) > 0.01;
@@ -98,6 +100,9 @@ internal sealed class TaskbarIndicator : Form
         var left = right - gap - _frame.Bitmap.Width - (int)MathF.Round(_settings.TaskbarOffsetDip * _scale);
         left = Math.Clamp(left, bar.Left, Math.Max(bar.Left, right - gap - _frame.Bitmap.Width));
         var top = bar.Top + (bar.Height - _frame.Bitmap.Height) / 2;
+        if (_settings.ReserveIndicatorSpace && _reservation.TryReserve(screen, (int)MathF.Round(28 * scale), out var row))
+            top = row.Top + (row.Height - _frame.Bitmap.Height) / 2;
+        else _reservation.Release();
         var target = new Rectangle(left, top, _frame.Bitmap.Width, _frame.Bitmap.Height);
         Trace($"Position: {target}, scale={scale}");
         if (!Visible || Bounds != target || scaleChanged || _lastPaintedFrame != _frame)
@@ -203,7 +208,7 @@ internal sealed class TaskbarIndicator : Form
     protected override void OnPaintBackground(PaintEventArgs e) { }
     protected override void Dispose(bool disposing)
     {
-        if (disposing) { _positionTimer.Dispose(); _tooltip.Dispose(); _frame?.Dispose(); }
+        if (disposing) { _reservation.Dispose(); _positionTimer.Dispose(); _tooltip.Dispose(); _frame?.Dispose(); }
         base.Dispose(disposing);
     }
 

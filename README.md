@@ -26,16 +26,27 @@ another PC; .NET does not need to be installed separately.
 
 The display follows the reference: **solid white device icon + 30%**, on one line
 with a transparent background. Each icon and percentage is drawn together in a
-small strip beside the notification area, so Windows cannot split or reorder the
+small strip above the notification area, so Windows cannot split or reorder the
 symbol and number. There are no opaque badges or separate percentage icons.
 
-Drag the strip horizontally to reposition it on the taskbar. The position is
-remembered; **Reset indicator position** restores its default beside the tray.
+By default, **Reserve a battery row above taskbar** reserves 28 logical pixels
+above the primary taskbar. Windows reduces the desktop work area so maximized
+apps leave this row free, and the indicator does not cover pinned/running taskbar
+icons. Disabling the option restores the older overlay inside the taskbar; that
+mode can overlap icons when the taskbar is crowded. Hiding the indicator or exiting
+Battree releases the reserved row.
+
+Drag the strip horizontally to reposition it. The position is remembered;
+**Reset indicator position** restores its default alignment with the tray.
 Rendering uses the taskbar's current DPI and native-size Segoe UI text. A subtle
 shadow keeps white shapes readable over TranslucentTB and changing wallpaper.
 
 This is a transparent, non-activating taskbar indicator rather than a stretched
 Shell_NotifyIcon slot. It does not resize Explorer or modify its private settings.
+The reserved row uses the documented Windows shell appbar API. This reserves a
+full-width desktop row; it does not insert a custom-width slot into Windows 11's
+taskbar. For the smallest footprint, turn off **Show device + percentage on taskbar**
+and use the single tray control with its tooltip and right-click battery list.
 It is currently anchored to the primary horizontal taskbar. It hides for fullscreen
 apps and an auto-hidden taskbar. A conventional tray control remains available
 when the strip is hidden or the taskbar layout is unsupported.
@@ -54,12 +65,30 @@ Right-click the indicator (or its tray control) for:
 - **Check for updates every 6 hours** — enabled initially; disable to keep Battree offline.
 - **Check for updates now** — checks the repository's latest stable release.
 - **Clear logs** — clears the current log and deletes its rotated backup.
+- **Reserve a battery row above taskbar** — on initially, including upgrades;
+  creates space above the taskbar and prevents overlaps with taskbar icons.
+- **Reset linked connections** — undo any manually linked USB/Bluetooth entries.
 
 Disabling automatic discovery preserves battery refresh at the selected interval.
 The menu lists every battery, the reporting source, charging status when available,
 and the last successful read time. Icons use solid shapes; the entire percentage,
 including the `%`, is displayed in regular-size text beside the device. Charging
 state and reporting source remain available on hover and in the menu.
+
+Windows battery properties and GATT reads are matched through the PnP instance or
+Bluetooth address so two reporting paths for one battery appear once. Where both
+transports expose the same USB-vendor-scoped hardware serial, USB and Bluetooth
+reports are also combined. Separate earbud batteries stay separate. Names and equal
+percentages alone are never evidence that two devices are the same.
+
+Some receiver firmware does not expose a shared serial across transports. If one
+physical device still appears twice, open either device's submenu, choose
+**Link duplicate connection**, and select the other entry. This preference is
+saved; a successful reading from either connection updates the combined entry.
+Fresh readings take precedence over stale ones. **Connections** lists the linked
+sources. **Reset linked connections** undoes those links. These identity fixes are
+covered by simulated regression cases; the tester's inphicMouse was unavailable
+for a hardware reproduction.
 
 A failed read displays `--%` with the previous value in the tooltip/menu;
 stale devices expire after 10 minutes. Physically unplugged USB devices are removed

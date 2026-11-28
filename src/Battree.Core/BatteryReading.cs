@@ -10,7 +10,7 @@ public sealed record BatteryValue(int? Percent, string? Band = null, bool? Charg
 public sealed record BatteryReading(
     string Id, string Name, DeviceKind Kind, BatteryValue Value, string Source,
     DateTimeOffset ObservedAt, DateTimeOffset? SourceUpdatedAt = null,
-    bool IsStale = false);
+    bool IsStale = false, string? PhysicalId = null);
 
 public static class DeviceKinds
 {

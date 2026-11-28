@@ -24,6 +24,7 @@ internal sealed class TrayContext : ApplicationContext
     private readonly Control _dispatcher = new();
     private readonly System.Windows.Forms.Timer? _smokeTimer;
     private IReadOnlyList<BatteryReading> _readings = [];
+    private IReadOnlyList<BatteryReading> _rawReadings = [];
     private DateTimeOffset? _lastScan;
     private bool _busy;
     private bool _pendingDiscovery;
@@ -82,7 +83,7 @@ internal sealed class TrayContext : ApplicationContext
         {
             var result = await Task.Run(() => _monitor.ScanAsync(discover, _stop.Token));
             if (_exiting) return;
-            _readings = result.Readings;
+            _rawReadings = result.Readings;
             _lastScan = result.CompletedAt;
             _status = result.Status;
             Render();
@@ -99,6 +100,8 @@ internal sealed class TrayContext : ApplicationContext
     private void Render()
     {
         if (_exiting) return;
+        _settings.DeviceAliases ??= new(StringComparer.OrdinalIgnoreCase);
+        _readings = BatteryIdentity.Merge(_rawReadings, _settings.DeviceAliases);
         _indicator.SetReadings(_readings);
         var summary = _readings.Count == 0 ? "Battree · no battery-reporting devices detected"
             : "Battree · " + string.Join(" · ", _readings.Select(r => $"{r.Name}: {r.Value.Label}"));
@@ -124,6 +127,25 @@ internal sealed class TrayContext : ApplicationContext
             if (r.Value.Percent is null) item.DropDownItems.Add("Device does not expose a percentage").Enabled = false;
             if (r.Value.Estimated) item.DropDownItems.Add("≈ Estimated from voltage; may differ from vendor software").Enabled = false;
             if (r.SourceUpdatedAt is { } sourceTime) item.DropDownItems.Add($"Driver updated: {sourceTime.ToLocalTime():g}").Enabled = false;
+            var link = new ToolStripMenuItem("Link duplicate connection");
+            foreach (var other in _readings.Where(other => other.Id != r.Id))
+            {
+                var target = other;
+                link.DropDownItems.Add($"{target.Name} · {target.Source}", null, (_, _) => TryChange(() =>
+                {
+                    _settings.DeviceAliases[r.Id] = target.Id;
+                    _settings.Save(); Render();
+                }));
+            }
+            link.Enabled = link.DropDownItems.Count > 0;
+            item.DropDownItems.Add(link);
+            var connections = _rawReadings.Where(raw => BatteryIdentity.CanonicalId(raw, _settings.DeviceAliases).Equals(r.Id, StringComparison.OrdinalIgnoreCase)).ToArray();
+            if (connections.Length > 1)
+            {
+                var sources = new ToolStripMenuItem($"Connections: {connections.Length}");
+                foreach (var connection in connections) sources.DropDownItems.Add($"{connection.Name} · {connection.Source}").Enabled = false;
+                item.DropDownItems.Add(sources);
+            }
         }
         _menu.Items.Add(new ToolStripSeparator());
         var start = Add("Start with Windows", () => TryChange(() => StartupRegistration.Enabled = !StartupRegistration.Enabled));
@@ -157,6 +179,13 @@ internal sealed class TrayContext : ApplicationContext
         { _settings.DarkIndicatorText = !_settings.DarkIndicatorText; _settings.Save(); Render(); }));
         dark.Checked = _settings.DarkIndicatorText;
         Add("Reset indicator position", () => TryChange(_indicator.ResetPosition));
+        var reserved = Add("Reserve a battery row above taskbar", () => TryChange(() =>
+        {
+            _settings.ReserveIndicatorSpace = !_settings.ReserveIndicatorSpace;
+            _settings.Save(); _indicator.RefreshAppearance();
+        }));
+        reserved.Checked = _settings.ReserveIndicatorSpace;
+        Add("Reset linked connections", () => TryChange(() => { _settings.DeviceAliases.Clear(); _settings.Save(); Render(); }), _settings.DeviceAliases.Count > 0);
         _menu.Items.Add(new ToolStripSeparator());
         var updateChecks = Add("Check for updates every 6 hours", () => TryChange(() =>
         {

@@ -21,7 +21,7 @@ public sealed class ReadingTracker
         return _last.Values.OrderBy(r => r.Name, StringComparer.OrdinalIgnoreCase).ThenBy(r => r.Id).ToArray();
     }
 
-    private static int Rank(string source) => source.StartsWith("G HUB", StringComparison.Ordinal) || source.StartsWith("Corsair iCUE", StringComparison.Ordinal) ? 4
+    internal static int Rank(string source) => source.StartsWith("G HUB", StringComparison.Ordinal) || source.StartsWith("Corsair iCUE", StringComparison.Ordinal) ? 4
         : source.StartsWith("Windows", StringComparison.Ordinal) ? 0
         : source.StartsWith("Standard HID", StringComparison.Ordinal) ? 1
         : source.StartsWith("HeadsetControl", StringComparison.Ordinal) ? 2 : 3;

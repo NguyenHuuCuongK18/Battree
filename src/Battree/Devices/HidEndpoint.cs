@@ -6,7 +6,7 @@ using HidSharp.Reports;
 namespace Battree.Devices;
 
 internal sealed record HidEndpoint(HidDevice Device, string Name, string Identity, uint[] Usages,
-    int InputLength, int OutputLength, int FeatureLength, ReportDescriptor Descriptor)
+    int InputLength, int OutputLength, int FeatureLength, ReportDescriptor Descriptor, string? BatterySerialKey = null)
 {
     public static List<HidEndpoint> Enumerate(IReadOnlyList<WindowsDevice> nodes)
     {
@@ -22,9 +22,12 @@ internal sealed record HidEndpoint(HidDevice Device, string Name, string Identit
                 var node = nodes.FirstOrDefault(n => n.InstanceId.Equals(instance, StringComparison.OrdinalIgnoreCase));
                 var descriptor = device.GetReportDescriptor();
                 var usages = descriptor.DeviceItems.SelectMany(i => i.Usages.GetAllValues()).ToArray();
+                string? serial = null;
+                try { serial = Battree.Core.BatteryIdentity.FromUsbSerial(device.VendorID, device.GetSerialNumber()); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException) { }
                 result.Add(new(device, device.GetProductName() ?? $"USB {device.VendorID:X4}:{device.ProductID:X4}",
                     node?.Identity ?? instance, usages, device.GetMaxInputReportLength(), device.GetMaxOutputReportLength(),
-                    device.GetMaxFeatureReportLength(), descriptor));
+                    device.GetMaxFeatureReportLength(), descriptor, serial));
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
             { AppLog.Write($"Cannot inspect HID {device.VendorID:X4}:{device.ProductID:X4}", ex); }

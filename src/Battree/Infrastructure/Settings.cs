@@ -11,6 +11,8 @@ internal sealed class Settings
     public bool ShowTaskbarIndicator { get; set; } = true;
     public bool DarkIndicatorText { get; set; }
     public int TaskbarOffsetDip { get; set; }
+    public bool ReserveIndicatorSpace { get; set; } = true;
+    public Dictionary<string, string> DeviceAliases { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     private int _pollIntervalSeconds = PollingInterval.DefaultSeconds;
     public int PollIntervalSeconds
     {
@@ -20,7 +22,12 @@ internal sealed class Settings
     private static string FilePath => Path.Combine(AppLog.DataDirectory, "settings.json");
     public static Settings Load()
     {
-        try { return JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new(); }
+        try
+        {
+            var settings = JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new();
+            settings.DeviceAliases = new(settings.DeviceAliases ?? new(), StringComparer.OrdinalIgnoreCase);
+            return settings;
+        }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         { return new(); }
     }

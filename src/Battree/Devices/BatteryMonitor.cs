@@ -25,6 +25,7 @@ internal sealed class BatteryMonitor
         discover |= !_discovered;
         var readings = new List<BatteryReading>();
         var errors = 0;
+        var superseded = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         if (discover || !_discovered)
         {
             // Feature indices belong to a paired device, not its receiver slot.
@@ -74,7 +75,18 @@ internal sealed class BatteryMonitor
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or TimeoutException or NotSupportedException)
             { AppLog.Write($"Battery read unavailable: {endpoint.Name}", ex); errors++; }
         }
-        try { readings.AddRange(await _bluetooth.ReadAsync(ct)); }
+        try
+        {
+            var gatt = await _bluetooth.ReadAsync(currentNodes, ct);
+            // A GATT device can expose separate earbud batteries plus a Windows summary.
+            foreach (var reading in gatt.Where(r => r.Id.Contains("/battery:", StringComparison.Ordinal)))
+            {
+                var parent = reading.Id[..reading.Id.IndexOf("/battery:", StringComparison.Ordinal)];
+                superseded.Add(parent);
+                readings.RemoveAll(r => r.Id.Equals(parent, StringComparison.OrdinalIgnoreCase) && r.Source.StartsWith("Windows", StringComparison.Ordinal));
+            }
+            readings.AddRange(gatt);
+        }
         catch (Exception ex) when (ex is not OperationCanceledException)
         { AppLog.Write("Bluetooth polling unavailable", ex); errors++; }
         try
@@ -112,6 +124,7 @@ internal sealed class BatteryMonitor
         }
         // Bluetooth cached readings must be from connected nodes; failed GATT readings may show stale briefly.
         foreach (var node in currentNodes.Where(n => n.Connected == true)) allowedIds.Add(node.Identity);
+        allowedIds.ExceptWith(superseded);
         var result = _tracker.Update(readings, now, allowedIds);
         return new(result, now, errors == 0 ? "Battery check complete" : $"{errors} reader(s) unavailable; see log");
     }
