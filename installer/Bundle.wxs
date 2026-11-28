@@ -1,0 +1,16 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal">
+  <Bundle Name="Battree" Manufacturer="Battree" Version="$(var.AppVersion)"
+          UpgradeCode="80B823D4-E333-4B54-A9C1-9241E19A2851"
+          IconSourceFile="$(var.SourceRoot)\src\Battree\Assets\Battree.ico">
+    <BootstrapperApplication>
+      <bal:WixStandardBootstrapperApplication Theme="rtfLicense"
+          LicenseFile="$(var.SourceRoot)\installer\License.rtf"
+          SuppressOptionsUI="yes"
+          LaunchTarget="[LocalAppDataFolder]Programs\Battree\Battree.exe" />
+    </BootstrapperApplication>
+    <Chain>
+      <MsiPackage Id="BattreeMsi" SourceFile="$(var.MsiPath)" Compressed="yes" Vital="yes" />
+    </Chain>
+  </Bundle>
+</Wix>

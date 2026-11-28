@@ -1,0 +1,16 @@
+**/bin/
+**/obj/
+.packages/
+.tools/
+.wix/
+.buildhome/
+artifacts/
+Installers/
+*.user
+*.suo
+.vs/
+.agents/
+.codex/
+.aws/
+.env
+.env.*

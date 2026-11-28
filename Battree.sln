@@ -1,0 +1,30 @@
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Battree.Core", "src\Battree.Core\Battree.Core.csproj", "{EEF46551-40F4-4EF9-97F8-D733D43D376E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Battree", "src\Battree\Battree.csproj", "{7E716166-1513-439D-898F-B430CE14DB6B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Battree.Tests", "tests\Battree.Tests\Battree.Tests.csproj", "{31CFD3A0-3D81-4C46-BC2F-F15A8BC50A6B}"
+EndProject
+Global
+    GlobalSection(SolutionConfigurationPlatforms) = preSolution
+        Debug|Any CPU = Debug|Any CPU
+        Release|Any CPU = Release|Any CPU
+    EndGlobalSection
+    GlobalSection(ProjectConfigurationPlatforms) = postSolution
+        {EEF46551-40F4-4EF9-97F8-D733D43D376E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {EEF46551-40F4-4EF9-97F8-D733D43D376E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {EEF46551-40F4-4EF9-97F8-D733D43D376E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {EEF46551-40F4-4EF9-97F8-D733D43D376E}.Release|Any CPU.Build.0 = Release|Any CPU
+        {7E716166-1513-439D-898F-B430CE14DB6B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {7E716166-1513-439D-898F-B430CE14DB6B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {7E716166-1513-439D-898F-B430CE14DB6B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {7E716166-1513-439D-898F-B430CE14DB6B}.Release|Any CPU.Build.0 = Release|Any CPU
+        {31CFD3A0-3D81-4C46-BC2F-F15A8BC50A6B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {31CFD3A0-3D81-4C46-BC2F-F15A8BC50A6B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {31CFD3A0-3D81-4C46-BC2F-F15A8BC50A6B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {31CFD3A0-3D81-4C46-BC2F-F15A8BC50A6B}.Release|Any CPU.Build.0 = Release|Any CPU
+    EndGlobalSection
+EndGlobal

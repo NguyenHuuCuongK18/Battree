@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\Battree.ico</ApplicationIcon>
+    <AssemblyName>Battree</AssemblyName>
+    <Product>Battree</Product>
+    <Description>Peripheral battery levels in the Windows notification area</Description>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Battree.Core\Battree.Core.csproj" />
+    <PackageReference Include="HidSharp" Version="2.6.4" />
+    <Content Include="..\..\.tools\downloads\headsetcontrol.exe" Condition="Exists('..\..\.tools\downloads\headsetcontrol.exe')" Link="Helpers\headsetcontrol.exe" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="..\..\.tools\downloads\HeadsetControl-LICENSE.txt" Condition="Exists('..\..\.tools\downloads\HeadsetControl-LICENSE.txt')" Link="ThirdParty\HeadsetControl-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="..\..\.tools\downloads\headsetcontrol-4.3.0.tar.gz" Condition="Exists('..\..\.tools\downloads\headsetcontrol-4.3.0.tar.gz')" Link="ThirdParty\headsetcontrol-4.3.0.tar.gz" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="..\..\THIRD-PARTY-NOTICES.txt" Link="ThirdParty\NOTICES.txt" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="..\..\LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+</Project>

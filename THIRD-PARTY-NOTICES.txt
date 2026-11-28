@@ -1,0 +1,25 @@
+Battree source code is licensed under MIT (see LICENSE.txt).
+
+HidSharp 2.6.4
+Copyright 2010-2025 James F. Bellinger and contributors.
+https://github.com/IntergatedCircuits/HidSharp
+Licensed under Apache License 2.0. License: https://www.apache.org/licenses/LICENSE-2.0
+Its license text is shipped as HidSharp-LICENSE.txt.
+
+HeadsetControl 4.3.0 (separate helper executable, invoked only with -b -o json)
+Copyright HeadsetControl contributors.
+https://github.com/Sapd/HeadsetControl/releases/tag/4.3.0
+Licensed under GPL version 3. The unmodified corresponding source archive and
+complete license are shipped in this folder. Build instructions and dependency
+information are in the source archive. Its bundled dependencies include HIDAPI;
+their source and license references are in that archive. HeadsetControl is an
+independent program; Battree communicates with it through its command line.
+
+Microsoft .NET 10 runtime (included in the self-contained distribution)
+https://github.com/dotnet/runtime
+License and third-party notices are shipped as DOTNET-LICENSE.txt and
+DOTNET-THIRD-PARTY-NOTICES.txt.
+
+Battery protocols were independently implemented from public protocol documents
+and observed field layouts. No vendor configuration or firmware commands are used.
+See README.md for compatibility limits and primary protocol references.
