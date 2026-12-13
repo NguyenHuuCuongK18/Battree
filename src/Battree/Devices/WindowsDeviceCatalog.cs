@@ -87,11 +87,7 @@ internal static class WindowsDeviceCatalog
             if (bluetooth ? !group.Any(n => n.Connected == true) : group.All(n => n.Connected == false)) continue;
             var node = group.Where(n => n.Battery.HasValue).OrderByDescending(n => n.BatteryUpdatedAt).FirstOrDefault();
             if (node is null) continue;
-            var kind = DeviceKinds.Guess(node.Name);
-            if (kind == DeviceKind.Device)
-                kind = group.Any(n => n.ClassName == "Mouse") ? DeviceKind.Mouse
-                    : group.Any(n => n.ClassName == "Keyboard") ? DeviceKind.Keyboard
-                    : group.Any(n => n.ClassName is "AudioEndpoint" or "MEDIA") ? DeviceKind.Headphones : kind;
+            var kind = DeviceKinds.Guess(node.Name, group.Select(n => n.ClassName));
             yield return new(node.Identity, node.Name, kind, new(node.Battery),
                 bluetooth ? "Windows Bluetooth (driver cached)" : "Windows device battery property (driver cached)", DateTimeOffset.UtcNow, node.BatteryUpdatedAt);
         }

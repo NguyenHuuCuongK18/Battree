@@ -57,11 +57,13 @@ internal sealed class BluetoothBatteryReader
                             var instance = info.Properties.TryGetValue("System.Devices.DeviceInstanceId", out var pnp) ? pnp as string : null;
                             var identity = BatteryIdentity.ResolveBluetooth(instance, device.BluetoothAddress,
                                 nodes.Select(n => (n.InstanceId, n.Identity, n.Battery.HasValue))) ?? WindowsDeviceCatalog.Identity(container, info.Id);
+                            var kind = DeviceKinds.Guess(device.Name,
+                                nodes.Where(n => n.Identity.Equals(identity, StringComparison.OrdinalIgnoreCase)).Select(n => n.ClassName));
                             // Preserve multiple exposed batteries rather than silently replacing one earbud with another.
                             if (services.Services.Count > 1 || characteristics.Characteristics.Count > 1)
                                 identity += $"/battery:{service.AttributeHandle}:{characteristic.AttributeHandle}";
                             readings.Add(new(identity, device.Name + (services.Services.Count > 1 ? $" · battery {i + 1}" : ""),
-                                DeviceKinds.Guess(device.Name), new(percent), "Bluetooth GATT Battery Service", DateTimeOffset.UtcNow));
+                                kind, new(percent), "Bluetooth GATT Battery Service", DateTimeOffset.UtcNow));
                         }
                     }
                 }

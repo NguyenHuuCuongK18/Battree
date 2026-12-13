@@ -16,11 +16,10 @@ internal sealed class LogitechBatteryReader
         endpoint.InputLength >= 7 && endpoint.OutputLength >= 7 &&
         endpoint.Usages.Any(u => u is 0xFF000001 or 0xFF000002 or 0xFF430202);
 
-    public IEnumerable<BatteryReading> Read(HidEndpoint endpoint, CancellationToken cancellationToken)
+    public IEnumerable<BatteryReading> Read(HidEndpoint endpoint, IReadOnlyList<byte> targets, CancellationToken cancellationToken)
     {
         using var channel = new HidChannel(endpoint);
         // Most receivers route slot 1; Unifying/Bolt can have six. Direct USB/Bluetooth uses FF.
-        byte[] targets = [0xFF, 1, 2, 3, 4, 5, 6];
         foreach (var target in targets)
         {
             cancellationToken.ThrowIfCancellationRequested();

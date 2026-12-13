@@ -206,7 +206,7 @@ internal sealed class TrayContext : ApplicationContext
         Add("Clear logs", () => TryChange(AppLog.Clear));
         Add("About Battree", () => MessageBox.Show(
             $"Battree {Program.DisplayVersion}\nPeripheral batteries · checked every {PollingInterval.Label(_settings.PollIntervalSeconds)}\n\n" +
-            "Logitech HID++ / G HUB, Razer, Corsair, SteelSeries, ASUS ROG, standard HID / Bluetooth and supported HeadsetControl headsets.\n\n" +
+            "Logitech HID++ / G HUB, Razer, Corsair, SteelSeries, ASUS ROG, AULA, DAREU EK75, selected Akko / MonsGeek keyboards, standard HID / Bluetooth and supported HeadsetControl headsets.\n\n" +
             "Percentages come from devices or drivers. Some firmware reports only battery bands; some headsets estimate from voltage. " +
             "Unavailable devices show a dash. G HUB or other vendor software may hold a device exclusively.\n\n" +
             "Solid white device icons and percentages stay together in a transparent strip beside the tray. " +

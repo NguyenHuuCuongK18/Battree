@@ -62,7 +62,8 @@ internal sealed class GHubBatteryReader
                         ? $"{physical.Identity}/slot:{slot + 1:X2}" : physical.Identity;
                 }
                 if (Environment.GetEnvironmentVariable("BATTREE_TRACE_HID") == "1") AppLog.Write($"G HUB battery: {name} {p}% charging={charging}");
-                result.Add(new(identity, name!, DeviceKinds.Guess(name!), new(p, Charging: charging), "G HUB battery service", DateTimeOffset.UtcNow));
+                var reportedType = info.TryGetProperty("deviceType", out var type) && type.ValueKind == JsonValueKind.String ? type.GetString() : null;
+                result.Add(new(identity, name!, DeviceKinds.FromReportedType(name!, reportedType), new(p, Charging: charging), "G HUB battery service", DateTimeOffset.UtcNow));
             }
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested) { }

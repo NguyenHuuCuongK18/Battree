@@ -5,7 +5,7 @@ namespace Battree.Devices;
 internal static class RazerBatteryReader
 {
     // Explicit USB product IDs; protocol facts documented by OpenRazer.
-    private static byte? Transaction(int pid) => pid switch
+    private static byte? Transaction(int pid) => VendorBatteryProfiles.RazerKeyboard(pid)?.Transaction ?? pid switch
     {
         0x0059 or 0x005a or 0x0072 or 0x0073 or 0x007c or 0x007d => 0x3f,
         0x001f or 0x0024 or 0x0025 or 0x0032 or 0x003e or 0x003f or 0x0044 or 0x0045 or
@@ -19,20 +19,25 @@ internal static class RazerBatteryReader
         0x00da or 0x00db or 0x00de or 0x00df or 0x00e0 => 0x1f,
         _ => null
     };
-    public static bool Supports(HidEndpoint e) => e.Device.VendorID == 0x1532 && Transaction(e.Device.ProductID) != null &&
-        e.FeatureLength == 91 && e.Device.DevicePath.Contains("mi_00", StringComparison.OrdinalIgnoreCase);
+    public static bool Supports(HidEndpoint e)
+    {
+        var usbInterface = VendorBatteryProfiles.RazerKeyboard(e.Device.ProductID)?.Interface ?? 0;
+        return e.Device.VendorID == 0x1532 && Transaction(e.Device.ProductID) is not null &&
+            e.FeatureLength == 91 && e.Device.DevicePath.Contains($"mi_{usbInterface:X2}", StringComparison.OrdinalIgnoreCase);
+    }
 
     public static IEnumerable<BatteryReading> Read(HidEndpoint e, CancellationToken ct)
     {
         using var feature = new HidFeatures(e);
         var transaction = Transaction(e.Device.ProductID)!.Value;
+        var keyboard = VendorBatteryProfiles.RazerKeyboard(e.Device.ProductID) is not null;
         var raw = Query(0x80);
         if (raw is null) yield break;
         var aa = e.Device.ProductID is 0x0062 or 0x0083 or 0x0094 or 0x0095 or 0x009a or 0x009c or 0x00b4 or 0x00b8 or 0x00b9 or 0x00d3 or 0x00d4 or 0x00e0;
         var charging = aa ? (byte?)null : Query(0x84);
-        yield return new(e.Identity, e.Name, DeviceKind.Mouse,
+        yield return new(e.Identity, e.Name, keyboard ? DeviceKind.Keyboard : DeviceKind.Mouse,
             new((int)Math.Round(raw.Value * 100d / 255), Charging: charging is 0 or 1 ? charging == 1 : null),
-            "Razer USB battery protocol", DateTimeOffset.UtcNow);
+            "Razer USB battery protocol", DateTimeOffset.UtcNow, PhysicalId: keyboard ? e.BatterySerialKey : null);
 
         byte? Query(byte command)
         {

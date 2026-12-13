@@ -43,6 +43,9 @@ public static class PeripheralBatteryProtocols
         return new((int)Math.Round(100d * ((long)raw - minimum) / ((long)maximum - minimum), MidpointRounding.AwayFromZero));
     }
 
+    public static byte[] CorsairBragiRequest(byte route, bool numbered)
+        => numbered ? [route, 2, 0x0F, 0] : [0, route, 2, 0x0F, 0];
+
     public static BatteryValue? CorsairBragi(ReadOnlySpan<byte> response, byte route)
     {
         // Bragi GET_PROPERTY(02), BATTERY_LEVEL(0F). Result is tenths of a percent.

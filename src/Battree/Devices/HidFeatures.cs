@@ -4,7 +4,7 @@ using Microsoft.Win32.SafeHandles;
 namespace Battree.Devices;
 
 // Zero-access, shared handle: supports Windows-owned mouse/keyboard collections.
-// Only Razer's explicit battery query uses SetFeature; generic devices are read-only.
+// Vendor adapters use SetFeature for explicit status queries; generic devices only use Get/GetInput.
 internal sealed class HidFeatures : IDisposable
 {
     private readonly SafeFileHandle _handle;
