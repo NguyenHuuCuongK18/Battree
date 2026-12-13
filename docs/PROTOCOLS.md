@@ -42,15 +42,22 @@ Primary references: [Logitech](https://github.com/Logitech/cpg-docs/tree/master/
 
 ## LEOBOG Hi75C Pro / CompX keyboard receiver
 
-The compatible 2.4 GHz receiver is allowlisted as `3554:FA09`, collection
-`FF02:0002`, with report-8 input/output reports. The battery query is a
-17-byte report beginning `08 04`, zero-padded through byte 15, with checksum
+The Hi75C receiver was tested as `3554:FA09`, collection `FF02:0002`, with
+20-byte report-13 input/output. Its read-only battery query is `13 4A`, zero
+padded through byte 18 with byte 19 equal to the sum of bytes 0–18. A reply
+must match the report/command, fragment header `01 00 02`, checksum, and a
+1–100 level. State `01` reports the level; state `10` reports external power
+without a percentage or charging claim. A captured hardware reply reported
+99%.
+
+Compatible firmware exposing the 17-byte report-8 collection is also supported:
+query `08 04`, zero-padded through byte 15, with checksum
 `(55 - sum(bytes 0..15)) & FF` at byte 16. Replies must match the report,
-command, checksum, and a 0–100 level; byte 7 indicates charging. This USB ID
-is shared with other keyboards, so the displayed name is **Compx 2.4 GHz
-keyboard** rather than a model inferred from the receiver name. No pairing,
-lighting, or configuration commands are sent. Physical hardware was not
-available for validation.
+command, checksum, and a 0–100 level; byte 7 indicates charging.
+
+The USB ID is shared with other keyboards, so the displayed name is **Compx
+2.4 GHz keyboard** rather than a model inferred from the receiver name. No
+pairing, lighting, or configuration commands are sent.
 
 Reference: [LEOBOG Hi75C Pro support report](https://github.com/HeyOkay/HaloBattery/issues/257).
 
