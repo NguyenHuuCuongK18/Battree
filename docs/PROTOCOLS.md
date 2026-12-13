@@ -40,6 +40,20 @@ Primary references: [Logitech](https://github.com/Logitech/cpg-docs/tree/master/
 [Linux HID++](https://github.com/torvalds/linux/blob/master/drivers/hid/hid-logitech-hidpp.c),
 [G HUB IPC](https://github.com/andyvorld/LGSTrayBattery/blob/master/LGSTrayCore/Managers/GHubManager.cs).
 
+## LEOBOG Hi75C Pro / CompX keyboard receiver
+
+The compatible 2.4 GHz receiver is allowlisted as `3554:FA09`, collection
+`FF02:0002`, with report-8 input/output reports. The battery query is a
+17-byte report beginning `08 04`, zero-padded through byte 15, with checksum
+`(55 - sum(bytes 0..15)) & FF` at byte 16. Replies must match the report,
+command, checksum, and a 0–100 level; byte 7 indicates charging. This USB ID
+is shared with other keyboards, so the displayed name is **Compx 2.4 GHz
+keyboard** rather than a model inferred from the receiver name. No pairing,
+lighting, or configuration commands are sent. Physical hardware was not
+available for validation.
+
+Reference: [LEOBOG Hi75C Pro support report](https://github.com/HeyOkay/HaloBattery/issues/257).
+
 ## ASUS ROG
 
 Each probe is limited to explicit USB product IDs and vendor collections. Mouse

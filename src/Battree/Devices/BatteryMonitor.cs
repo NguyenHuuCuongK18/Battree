@@ -35,7 +35,8 @@ internal sealed class BatteryMonitor
             _endpoints = HidEndpoint.Enumerate(_nodes)
                 .Where(e => LogitechBatteryReader.Supports(e) || AsusBatteryReader.Supports(e) ||
                     RazerBatteryReader.Supports(e) || SteelSeriesBatteryReader.Supports(e) ||
-                    CorsairBatteryReader.Supports(e) || GenericHidBatteryReader.Supports(e))
+                    CorsairBatteryReader.Supports(e) || CompXKeyboardBatteryReader.Supports(e) ||
+                    GenericHidBatteryReader.Supports(e))
                 .OrderByDescending(e => e.OutputLength).ToList();
             try { if (_nodes.Any(n => n.InstanceId.StartsWith("BTH", StringComparison.OrdinalIgnoreCase))) await _bluetooth.DiscoverAsync(ct); }
             catch (Exception ex) when (ex is not OperationCanceledException)
@@ -68,6 +69,8 @@ internal sealed class BatteryMonitor
                     if (RazerBatteryReader.Supports(endpoint)) readings.AddRange(RazerBatteryReader.Read(endpoint, ct));
                     else if (SteelSeriesBatteryReader.Supports(endpoint)) readings.AddRange(SteelSeriesBatteryReader.Read(endpoint, ct));
                     else if (CorsairBatteryReader.Supports(endpoint)) readings.AddRange(CorsairBatteryReader.Read(endpoint, ct));
+                    else if (CompXKeyboardBatteryReader.Supports(endpoint))
+                        readings.AddRange(CompXKeyboardBatteryReader.Read(endpoint, ct));
                 }
                 if (GenericHidBatteryReader.Supports(endpoint) && !readings.Any(r => r.Id == endpoint.Identity))
                     readings.AddRange(GenericHidBatteryReader.Read(endpoint, ct));
