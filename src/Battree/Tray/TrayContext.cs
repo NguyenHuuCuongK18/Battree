@@ -148,8 +148,10 @@ internal sealed class TrayContext : ApplicationContext
             }
         }
         _menu.Items.Add(new ToolStripSeparator());
-        var start = Add("Start with Windows", () => TryChange(() => StartupRegistration.Enabled = !StartupRegistration.Enabled));
-        start.Checked = StartupRegistration.Enabled;
+        var startupEnabled = StartupRegistration.Enabled;
+        var start = Add($"Start with Windows ({(startupEnabled ? "enabled" : "disabled")})",
+            () => TryChange(() => StartupRegistration.Enabled = !StartupRegistration.Enabled));
+        start.Checked = startupEnabled;
         var auto = Add("Automatically discover devices", () => TryChange(() =>
         {
             _settings.AutomaticDiscovery = !_settings.AutomaticDiscovery;
@@ -175,6 +177,9 @@ internal sealed class TrayContext : ApplicationContext
         var indicator = Add("Show device + percentage on taskbar", () => TryChange(() =>
         { _settings.ShowTaskbarIndicator = !_settings.ShowTaskbarIndicator; _settings.Save(); Render(); }));
         indicator.Checked = _settings.ShowTaskbarIndicator;
+        var fullscreenOverlay = Add("Show battery overlay over fullscreen apps", () => TryChange(() =>
+        { _settings.ShowFullscreenOverlay = !_settings.ShowFullscreenOverlay; _settings.Save(); _indicator.RefreshAppearance(); }));
+        fullscreenOverlay.Checked = _settings.ShowFullscreenOverlay;
         var dark = Add("Dark icons/text (light wallpaper)", () => TryChange(() =>
         { _settings.DarkIndicatorText = !_settings.DarkIndicatorText; _settings.Save(); Render(); }));
         dark.Checked = _settings.DarkIndicatorText;

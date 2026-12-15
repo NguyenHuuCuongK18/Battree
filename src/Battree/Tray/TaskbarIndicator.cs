@@ -20,6 +20,8 @@ internal sealed class TaskbarIndicator : Form
     private string? _hovered;
     private Point? _dragStart;
     private int _dragLeft;
+    private int _dragTop;
+    private bool _draggingFullscreenOverlay;
     private bool _dragged;
     private bool _renderDirty = true;
     public event Action? VisibilityUpdated;
@@ -66,6 +68,8 @@ internal sealed class TaskbarIndicator : Form
     public void ResetPosition()
     {
         _settings.TaskbarOffsetDip = 0;
+        _settings.FullscreenOverlayOffsetXDip = 0;
+        _settings.FullscreenOverlayOffsetYDip = 0;
         if (_persistPosition) _settings.Save();
         UpdatePosition();
     }
@@ -74,17 +78,57 @@ internal sealed class TaskbarIndicator : Form
     {
         if (IsDisposed || _dragStart is not null) return;
         var taskbar = FindWindowW("Shell_TrayWnd", null);
-        if (!_settings.ShowTaskbarIndicator || _readings.Count == 0 || taskbar == IntPtr.Zero ||
-            !IsWindowVisible(taskbar) || !GetWindowRect(taskbar, out var native))
-        { _reservation.Release(); Trace($"Hidden: taskbar={taskbar}, readings={_readings.Count}, enabled={_settings.ShowTaskbarIndicator}"); SetIndicatorVisible(false); return; }
+        if (_readings.Count == 0 || !_settings.ShowTaskbarIndicator && !_settings.ShowFullscreenOverlay)
+        { _reservation.Release(); SetIndicatorVisible(false); return; }
+        var foreground = GetForegroundWindow();
+        var foregroundScreen = foreground == IntPtr.Zero ? Rectangle.Empty : Screen.FromHandle(foreground).Bounds;
+        if (foregroundScreen != Rectangle.Empty && IsFullscreen(foregroundScreen, taskbar))
+        {
+            _reservation.Release();
+            if (!_settings.ShowFullscreenOverlay)
+            { SetIndicatorVisible(false); return; }
+            var scaleChanged = UpdateFrame(GetDpiForWindow(foreground));
+            var frame = _frame;
+            if (frame is null) { SetIndicatorVisible(false); return; }
+            var margin = (int)MathF.Round(24 * _scale);
+            var overlayLeft = foregroundScreen.Right - margin - frame.Bitmap.Width -
+                (int)MathF.Round(_settings.FullscreenOverlayOffsetXDip * _scale);
+            var overlayTop = foregroundScreen.Top + margin +
+                (int)MathF.Round(_settings.FullscreenOverlayOffsetYDip * _scale);
+            overlayLeft = Math.Clamp(overlayLeft, foregroundScreen.Left, Math.Max(foregroundScreen.Left, foregroundScreen.Right - frame.Bitmap.Width));
+            overlayTop = Math.Clamp(overlayTop, foregroundScreen.Top, Math.Max(foregroundScreen.Top, foregroundScreen.Bottom - frame.Bitmap.Height));
+            Present(new Rectangle(overlayLeft, overlayTop, frame.Bitmap.Width, frame.Bitmap.Height), scaleChanged);
+            return;
+        }
+        if (!_settings.ShowTaskbarIndicator)
+        { _reservation.Release(); SetIndicatorVisible(false); return; }
+        if (taskbar == IntPtr.Zero || !IsWindowVisible(taskbar) || !GetWindowRect(taskbar, out var native))
+        { _reservation.Release(); SetIndicatorVisible(false); return; }
         var bar = native.Rectangle;
         var screen = Screen.FromHandle(taskbar).Bounds;
         var visiblePart = Rectangle.Intersect(bar, screen);
-        // Hide with an auto-hidden taskbar and when a foreground app covers the monitor.
+        // Hide with an auto-hidden or vertical taskbar.
         if (bar.Width < bar.Height || visiblePart.Height < bar.Height / 2)
         { _reservation.Release(); SetIndicatorVisible(false); return; }
-        if (IsFullscreen(screen, taskbar)) { SetIndicatorVisible(false); return; }
-        var dpi = GetDpiForWindow(taskbar);
+        var taskbarScaleChanged = UpdateFrame(GetDpiForWindow(taskbar));
+        var taskbarFrame = _frame;
+        if (taskbarFrame is null) { SetIndicatorVisible(false); return; }
+        var notify = FindWindowExW(taskbar, IntPtr.Zero, "TrayNotifyWnd", null);
+        var right = notify != IntPtr.Zero && GetWindowRect(notify, out var tray) ? tray.Left : bar.Right - (int)(240 * _scale);
+        var gap = (int)MathF.Round(10 * _scale);
+        var left = right - gap - taskbarFrame.Bitmap.Width - (int)MathF.Round(_settings.TaskbarOffsetDip * _scale);
+        left = Math.Clamp(left, bar.Left, Math.Max(bar.Left, right - gap - taskbarFrame.Bitmap.Width));
+        var top = bar.Top + (bar.Height - taskbarFrame.Bitmap.Height) / 2;
+        if (_settings.ReserveIndicatorSpace && _reservation.TryReserve(screen, (int)MathF.Round(28 * _scale), out var row))
+            top = row.Top + (row.Height - taskbarFrame.Bitmap.Height) / 2;
+        else _reservation.Release();
+        var target = new Rectangle(left, top, taskbarFrame.Bitmap.Width, taskbarFrame.Bitmap.Height);
+        Trace($"Position: {target}, scale={_scale}");
+        Present(target, taskbarScaleChanged);
+    }
+
+    private bool UpdateFrame(uint dpi)
+    {
         var scale = (dpi == 0 ? 96 : dpi) / 96f;
         var scaleChanged = Math.Abs(scale - _scale) > 0.01;
         _scale = scale;
@@ -94,17 +138,13 @@ internal sealed class TaskbarIndicator : Form
             _frame = IndicatorRenderer.Render(_readings, _scale, _settings.DarkIndicatorText);
             _renderDirty = false;
         }
-        var notify = FindWindowExW(taskbar, IntPtr.Zero, "TrayNotifyWnd", null);
-        var right = notify != IntPtr.Zero && GetWindowRect(notify, out var tray) ? tray.Left : bar.Right - (int)(240 * _scale);
-        var gap = (int)MathF.Round(10 * _scale);
-        var left = right - gap - _frame.Bitmap.Width - (int)MathF.Round(_settings.TaskbarOffsetDip * _scale);
-        left = Math.Clamp(left, bar.Left, Math.Max(bar.Left, right - gap - _frame.Bitmap.Width));
-        var top = bar.Top + (bar.Height - _frame.Bitmap.Height) / 2;
-        if (_settings.ReserveIndicatorSpace && _reservation.TryReserve(screen, (int)MathF.Round(28 * scale), out var row))
-            top = row.Top + (row.Height - _frame.Bitmap.Height) / 2;
-        else _reservation.Release();
-        var target = new Rectangle(left, top, _frame.Bitmap.Width, _frame.Bitmap.Height);
-        Trace($"Position: {target}, scale={scale}");
+        return scaleChanged;
+    }
+
+    private void Present(Rectangle target, bool scaleChanged)
+    {
+        if (_frame is null) return;
+        Trace($"Position: {target}, scale={_scale}");
         if (!Visible || Bounds != target || scaleChanged || _lastPaintedFrame != _frame)
         {
             Bounds = target;
@@ -164,7 +204,16 @@ internal sealed class TaskbarIndicator : Form
 
     protected override void OnMouseDown(MouseEventArgs e)
     {
-        if (e.Button == MouseButtons.Left) { _dragStart = Cursor.Position; _dragLeft = Left; _dragged = false; Capture = true; }
+        if (e.Button == MouseButtons.Left)
+        {
+            _dragStart = Cursor.Position;
+            _dragLeft = Left;
+            _dragTop = Top;
+            _draggingFullscreenOverlay = _settings.ShowFullscreenOverlay &&
+                IsFullscreen(Screen.FromHandle(Handle).Bounds, FindWindowW("Shell_TrayWnd", null));
+            _dragged = false;
+            Capture = true;
+        }
         base.OnMouseDown(e);
     }
 
@@ -196,9 +245,15 @@ internal sealed class TaskbarIndicator : Form
             _dragStart = null; Capture = false;
             if (_dragged)
             {
-                _settings.TaskbarOffsetDip = Math.Max(0, _settings.TaskbarOffsetDip + (int)MathF.Round((_dragLeft - Left) / _scale));
+                if (_draggingFullscreenOverlay)
+                {
+                    _settings.FullscreenOverlayOffsetXDip -= (int)MathF.Round((Left - _dragLeft) / _scale);
+                    _settings.FullscreenOverlayOffsetYDip += (int)MathF.Round((Top - _dragTop) / _scale);
+                }
+                else _settings.TaskbarOffsetDip = Math.Max(0, _settings.TaskbarOffsetDip + (int)MathF.Round((_dragLeft - Left) / _scale));
                 if (_persistPosition) _settings.Save();
             }
+            _draggingFullscreenOverlay = false;
             UpdatePosition();
         }
         base.OnMouseUp(e);

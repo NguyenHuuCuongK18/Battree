@@ -9,8 +9,11 @@ internal sealed class Settings
     public bool AutomaticDiscovery { get; set; } = true;
     public bool AutomaticUpdateChecks { get; set; } = true;
     public bool ShowTaskbarIndicator { get; set; } = true;
+    public bool ShowFullscreenOverlay { get; set; }
     public bool DarkIndicatorText { get; set; }
     public int TaskbarOffsetDip { get; set; }
+    public int FullscreenOverlayOffsetXDip { get; set; }
+    public int FullscreenOverlayOffsetYDip { get; set; }
     public bool ReserveIndicatorSpace { get; set; } = true;
     public Dictionary<string, string> DeviceAliases { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     private int _pollIntervalSeconds = PollingInterval.DefaultSeconds;

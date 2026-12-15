@@ -53,19 +53,26 @@ The reserved row uses the documented Windows shell appbar API. This reserves a
 full-width desktop row; it does not insert a custom-width slot into Windows 11's
 taskbar. For the smallest footprint, turn off **Show device + percentage on taskbar**
 and use the single tray control with its tooltip and right-click battery list.
-It is currently anchored to the primary horizontal taskbar. It hides for fullscreen
-apps and an auto-hidden taskbar. A conventional tray control remains available
-when the strip is hidden or the taskbar layout is unsupported.
+It is currently anchored to the primary horizontal taskbar. By default it hides for
+fullscreen apps and an auto-hidden taskbar. Turn on **Show battery overlay over
+fullscreen apps** to show the same transparent, always-on-top strip near the
+fullscreen display's upper-right corner; drag it to reposition it. Borderless
+fullscreen games are supported; exclusive-fullscreen rendering may prevent Windows
+from displaying other windows over the game. A conventional tray control remains
+available when the strip is hidden or the taskbar layout is unsupported.
 
 Right-click the indicator (or its tray control) for:
 
-- **Start with Windows** — optional per-user startup; off initially.
+- **Start with Windows** — optional per-user startup; off initially. The menu item
+  shows its current enabled/disabled state and a check mark.
 - **Automatically discover devices** — on initially; listens for Windows device
   arrival/removal and also rediscovers at the selected interval.
 - **Scan for new devices** — enabled when automatic discovery is off.
 - **Refresh battery levels now** — refresh known devices immediately.
 - **Save device diagnostics**, **Open log**, **About**, **Exit**.
 - **Show device + percentage on taskbar** — show/hide the grouped indicator.
+- **Show battery overlay over fullscreen apps** — opt in to a draggable,
+  always-on-top battery strip over fullscreen games/apps.
 - **Dark icons/text (light wallpaper)** — optional dark foreground instead of white.
 - **Reset indicator position** — restore the position next to the tray.
 - **Check for updates every 6 hours** — enabled initially; disable to keep Battree offline.
